@@ -1,0 +1,89 @@
+{
+  "about": "Examples of the spending rules, with the answer each must give. Amounts are US dollars and are made up. The Swift tests of AISpendPlan run every example. A program in another language that wants to keep the same rules can run them too. docs/DESIGN.md explains the parts.",
+  "cents_up": [
+    {"usd": 0, "expect": 0},
+    {"usd": 0.008, "expect": 0.01},
+    {"usd": 0.01, "expect": 0.01},
+    {"usd": 0.011, "expect": 0.02},
+    {"usd": 1.1, "expect": 1.1},
+    {"usd": 1.234, "expect": 1.24},
+    {"usd": 4.35, "expect": 4.35},
+    {"usd": 19.99, "expect": 19.99}
+  ],
+  "standing": [
+    {"name": "inside both amounts", "per_run": 2, "per_month": 10, "month_used": 0, "estimate": 0.5, "covered": true, "room": 2},
+    {"name": "no month amount", "per_run": 2, "per_month": null, "month_used": 500, "estimate": 0.5, "covered": true, "room": 2},
+    {"name": "exactly the run amount", "per_run": 2, "per_month": null, "month_used": 0, "estimate": 2, "covered": true, "room": 2},
+    {"name": "a cent above the run amount", "per_run": 2, "per_month": null, "month_used": 0, "estimate": 2.01, "covered": false},
+    {"name": "the month leaves less than the run amount", "per_run": 2, "per_month": 10, "month_used": 9, "estimate": 0.5, "covered": true, "room": 1},
+    {"name": "exactly what the month leaves", "per_run": 2, "per_month": 10, "month_used": 9.5, "estimate": 0.5, "covered": true, "room": 0.5},
+    {"name": "above what the month leaves", "per_run": 2, "per_month": 10, "month_used": 9, "estimate": 1.5, "covered": false},
+    {"name": "the month amount is used up", "per_run": 2, "per_month": 10, "month_used": 10, "estimate": 0.5, "covered": false}
+  ],
+  "runs": [
+    {
+      "name": "stops before a request that could pass the approved amount",
+      "approved": 0.1, "run_limit": null, "month_limit": null, "month_before": 0,
+      "requests": [{"worst": 0.05, "sent": true, "cost": 0.05}, {"worst": 0.05, "sent": true, "cost": 0.05}, {"worst": 0.01, "sent": false}],
+      "spent": 0.1, "month_after": 0.1
+    },
+    {
+      "name": "what a request really cost is what counts, not the most it could have cost",
+      "approved": 0.1, "run_limit": null, "month_limit": null, "month_before": 1,
+      "requests": [{"worst": 0.08, "sent": true, "cost": 0.02}, {"worst": 0.08, "sent": true, "cost": 0.03}, {"worst": 0.08, "sent": false}, {"worst": 0.05, "sent": true, "cost": 0.05}],
+      "spent": 0.1, "month_after": 1.1
+    },
+    {
+      "name": "the person's run limit holds below the approved amount",
+      "approved": 0.5, "run_limit": 0.1, "month_limit": null, "month_before": 0,
+      "requests": [{"worst": 0.11, "sent": false}, {"worst": 0.1, "sent": true, "cost": 0.04}, {"worst": 0.07, "sent": false}],
+      "spent": 0.04, "month_after": 0.04
+    },
+    {
+      "name": "the person's month limit holds below the approved amount",
+      "approved": 0.5, "run_limit": null, "month_limit": 10, "month_before": 9.9,
+      "requests": [{"worst": 0.11, "sent": false}, {"worst": 0.1, "sent": true, "cost": 0.06}, {"worst": 0.05, "sent": false}, {"worst": 0.04, "sent": true, "cost": 0.04}],
+      "spent": 0.1, "month_after": 10
+    },
+    {
+      "name": "a month limit of 0 sends nothing that could cost money",
+      "approved": 0.5, "run_limit": null, "month_limit": 0, "month_before": 0,
+      "requests": [{"worst": 0.01, "sent": false}],
+      "spent": 0, "month_after": 0
+    }
+  ],
+  "months": [
+    {
+      "name": "two runs cannot both take the last of the month",
+      "month_limit": 10, "month_before": 9,
+      "steps": [{"hold": "a", "worst": 0.6, "sent": true}, {"hold": "b", "worst": 0.6, "sent": false}],
+      "month_after": 9.6
+    },
+    {
+      "name": "room comes back when a request costs less than was set aside",
+      "month_limit": 10, "month_before": 9,
+      "steps": [{"hold": "a", "worst": 0.6, "sent": true}, {"settle": "a", "cost": 0.1}, {"hold": "b", "worst": 0.6, "sent": true}, {"settle": "b", "cost": 0.5}],
+      "month_after": 9.6
+    },
+    {
+      "name": "a request that was never sent gives its money back",
+      "month_limit": 10, "month_before": 9,
+      "steps": [{"hold": "a", "worst": 1, "sent": true}, {"release": "a"}, {"hold": "b", "worst": 1, "sent": true}],
+      "month_after": 10
+    },
+    {
+      "name": "a request with no answer yet counts at its most",
+      "month_limit": null, "month_before": 3,
+      "steps": [{"hold": "a", "worst": 0.6, "sent": true}, {"hold": "b", "worst": 0.4, "sent": true}, {"settle": "b", "cost": 0.1}],
+      "month_after": 3.7
+    }
+  ],
+  "standing_together": [
+    {
+      "name": "runs that start together under a standing approval keep to its month amount",
+      "per_run": 2, "per_month": 10, "month_before": 8, "estimate": 1, "runs": 4,
+      "requests": [{"run": 0, "worst": 2, "sent": true}, {"run": 1, "worst": 2, "sent": false}, {"run": 2, "worst": 1, "sent": false}],
+      "month_after": 10
+    }
+  ]
+}
